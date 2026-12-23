@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5TH SHKSCNC — Squid Game Tracker</title>
+  <style>
+    :root {
+      --bg-top: #eef1f4;
+      --bg-bottom: #d8dfe6;
+      --navy: #0c1e35;
+      --navy-soft: #17304f;
+      --crimson: #c41230;
+      --crimson-dark: #9e0e26;
+      --emerald: #059669;
+      --emerald-dark: #047857;
+      --card: #ffffff;
+      --border: #cfd8e3;
+      --text: #0f172a;
+      --muted: #526277;
+      --amber: #d97706;
+      --shadow: 0 10px 28px rgba(12, 30, 53, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text);
+      padding: 16px 14px 48px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Poster diagonal corner ribbons */
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      pointer-events: none;
+    }
+    body::before {
+      top: -90px;
+      left: -120px;
+      width: 280px;
+      height: 280px;
+      background: linear-gradient(135deg, var(--crimson) 0 42%, var(--navy) 42% 62%, transparent 62%);
+      transform: rotate(-12deg);
+      opacity: 0.9;
+    }
+    body::after {
+      bottom: -100px;
+      right: -120px;
+      width: 300px;
+      height: 300px;
+      background: linear-gradient(315deg, var(--navy) 0 42%, var(--crimson) 42% 60%, transparent 60%);
+      transform: rotate(-12deg);
+      opacity: 0.9;
+    }
+
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .shapes {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--crimson);
+      font-weight: 900;
+      font-size: 18px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      color: var(--navy);
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--crimson);
+      margin-top: 2px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--amber);
+      flex-shrink: 0;
+    }
+    .sync-pill.live .dot {
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
+    }
+    .sync-pill.syncing .dot {
+      background: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    }
+
+    /* Sliding Division Switcher */
+    .division-wrap {
+      margin-bottom: 14px;
+    }
+
+    .division-switch {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .division-pill {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      width: calc(50% - 5px);
+      border-radius: 10px;
+      background: var(--emerald);
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.3s ease;
+      z-index: 0;
+    }
+
+    .division-switch[data-active="girls"] .division-pill {
+      transform: translateX(100%);
+      background: var(--crimson);
+    }
+
+    .div-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      padding: 12px 10px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: color 0.25s ease;
+    }
+
+    .div-btn.active {
+      color: #ffffff;
+    }
+
+    .div-btn .mini-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .division-label {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-top: 8px;
+      text-transform: uppercase;
+    }
+    .division-label span.boys { color: var(--emerald); }
+    .division-label span.girls { color: var(--crimson); }
+
+    /* Scoreboard */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--navy);
+    }
+    .stat-card.active { border-top-color: var(--emerald); }
+    .stat-card.elim { border-top-color: var(--crimson); }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+    .stat-card.active .stat-value { color: var(--emerald); }
+    .stat-card.elim .stat-value { color: var(--crimson); }
+
+    /* Sliding Tabs */
+    .tabs {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .tab-pill {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      width: calc((100% - 10px) / 3);
+      border-radius: 10px;
+      background: var(--navy);
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.3s ease;
+      z-index: 0;
+    }
+
+    .tabs[data-tab="0"] .tab-pill { transform: translateX(0%); background: var(--navy); }
+    .tabs[data-tab="1"] .tab-pill { transform: translateX(100%); background: var(--navy); }
+    .tabs[data-tab="2"] .tab-pill { transform: translateX(200%); background: var(--crimson); }
+
+    .tab-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      padding: 11px 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.25s ease;
+      white-space: nowrap;
+    }
+    .tab-btn.active { color: #ffffff; }
+
+    /* Panels */
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      animation: fadeSlide 0.25s ease;
+    }
+    .panel.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .lock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .lock-badge.boys {
+      background: rgba(5, 150, 105, 0.12);
+      color: var(--emerald-dark);
+      border: 1px solid rgba(5, 150, 105, 0.35);
+    }
+    .lock-badge.girls {
+      background: rgba(196, 18, 48, 0.12);
+      color: var(--crimson-dark);
+      border: 1px solid rgba(196, 18, 48, 0.35);
+    }
+
+    .panel h2 {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--navy);
+      margin-bottom: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .field.full { grid-column: 1 / -1; }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 5px;
+    }
+    .field label .req { color: var(--crimson); }
+    .field label .opt { color: var(--muted); font-weight: 600; }
+
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #f8fafc;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .field input:focus {
+      border-color: var(--navy);
+      background: #ffffff;
+    }
+
+    .form-error {
+      color: var(--crimson);
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 10px;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: var(--navy);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-primary:hover { background: var(--navy-soft); }
+    .btn-primary:active { transform: scale(0.99); }
+
+    /* Search & Player Cards */
+    .search-input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #f8fafc;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--navy); background: #fff; }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .player-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .player-card.eliminated {
+      background: #fff5f6;
+      border-color: #f3c4cc;
+    }
+
+    .player-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 180px;
+      flex: 1;
+    }
+
+    .player-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .player-id {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+    .player-card.eliminated .player-id { background: var(--crimson); }
+
+    .player-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .player-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-sm {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-sm:hover { opacity: 0.9; }
+    .btn-elim { background: var(--crimson); color: #fff; }
+    .btn-restore { background: var(--emerald); color: #fff; }
+    .btn-del { background: #334155; color: #fff; }
+
+    .empty {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      z-index: 100;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Custom Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 30, 53, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 360px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+      text-align: center;
+    }
+    .modal h3 {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+    .modal p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-cancel {
+      background: #e2e8f0;
+      color: var(--navy);
+      border: none;
+      padding: 11px;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-confirm {
+      background: var(--crimson);
+      color: #fff;
+      border: none;
+      padding: 11px;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    @media (max-width: 520px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .stat-value { font-size: 24px; }
+      .tab-btn { font-size: 12px; padding: 10px 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="shapes">○ △ □</div>
+        <div class="brand-text">
+          <h1>5TH SHKSCNC • INTRA NUTRI NOVA CARNIVAL 2026</h1>
+          <p>SQUID GAME ○ △ □ THE ULTIMATE ROUND</p>
+        </div>
+      </div>
+      <div id="syncPill" class="sync-pill">
+        <span class="dot"></span>
+        <span id="syncText">Saved Locally</span>
+      </div>
+    </header>
+
+    <!-- Sliding Division Switcher -->
+    <div class="division-wrap">
+      <div class="division-switch" id="divisionSwitch" data-active="boys">
+        <div class="division-pill"></div>
+        <button class="div-btn active" data-division="boys" type="button">
+          <span class="mini-dot"></span> BOYS
+        </button>
+        <button class="div-btn" data-division="girls" type="button">
+          <span class="mini-dot"></span> GIRLS
+        </button>
+      </div>
+      <div class="division-label" id="divisionLabel">
+        Currently viewing: <span class="boys">BOYS DIVISION</span>
+      </div>
+    </div>
+
+    <!-- Live Scoreboard -->
+    <section class="stats">
+      <div class="stat-card active">
+        <div class="stat-label">ACTIVE</div>
+        <div class="stat-value" id="statActive">0</div>
+      </div>
+      <div class="stat-card elim">
+        <div class="stat-label">ELIMINATED</div>
+        <div class="stat-value" id="statElim">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">TOTAL</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+    </section>
+
+    <!-- Sliding Navigation Tabs -->
+    <nav class="tabs" id="tabs" data-tab="0">
+      <div class="tab-pill"></div>
+      <button class="tab-btn active" data-tab-index="0" type="button">+ Register</button>
+      <button class="tab-btn" data-tab-index="1" type="button">Active Players</button>
+      <button class="tab-btn" data-tab-index="2" type="button">Eliminated</button>
+    </nav>
+
+    <!-- Panel 0: Register -->
+    <section class="panel active" id="panel0">
+      <div class="lock-badge boys" id="lockBadge">● Registering in: BOYS DIVISION</div>
+      <h2>New Participant Registration</h2>
+      <form id="registerForm" autocomplete="off">
+        <div class="form-grid">
+          <div class="field full">
+            <label>Full Name <span class="req">*</span></label>
+            <input type="text" id="pName" placeholder="e.g. Abdullah Al Safwan" required />
+          </div>
+          <div class="field">
+            <label>Player ID <span class="req">*</span></label>
+            <input type="text" id="pId" placeholder="e.g. 001" required />
+          </div>
+          <div class="field">
+            <label>Class <span class="opt">(optional)</span></label>
+            <input type="text" id="pClass" placeholder="e.g. 7 - Albatross" />
+          </div>
+          <div class="field">
+            <label>Roll Number <span class="opt">(optional)</span></label>
+            <input type="text" id="pRoll" placeholder="e.g. 21" />
+          </div>
+          <div class="field">
+            <label>Phone Number <span class="opt">(optional)</span></label>
+            <input type="tel" id="pPhone" placeholder="e.g. 01XXXXXXXXX" />
+          </div>
+        </div>
+        <div class="form-error" id="formError"></div>
+        <button class="btn-primary" type="submit">Register Participant</button>
+      </form>
+    </section>
+
+    <!-- Panel 1: Active Players -->
+    <section class="panel" id="panel1">
+      <h2>Active Players</h2>
+      <input type="text" class="search-input" id="searchActive" placeholder="Search active players by name, ID, class..." />
+      <div class="list" id="activeList"></div>
+    </section>
+
+    <!-- Panel 2: Eliminated -->
+    <section class="panel" id="panel2">
+      <h2>Eliminated Players</h2>
+      <input type="text" class="search-input" id="searchElim" placeholder="Search eliminated players by name, ID, class..." />
+      <div class="list" id="elimList"></div>
+    </section>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h3 id="modalTitle">Confirm Action</h3>
+      <p id="modalMessage"></p>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="modalCancel" type="button">Cancel</button>
+        <button class="btn-confirm" id="modalConfirm" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBh5ko-beAOCXDFWHDYSnko2ab3gf6WdhQ",
+      authDomain: "squid-game-df106.firebaseapp.com",
+      databaseURL: "https://squid-game-df106-default-rtdb.firebaseio.com",
+      projectId: "squid-game-df106",
+      storageBucket: "squid-game-df106.firebasestorage.app",
+      messagingSenderId: "311912568512",
+      appId: "1:311912568512:web:5e0b77e9d635d7364cff25",
+      measurementId: "G-94QLWMGHVX"
+    };
+
+    const LS_PLAYERS = "shkscnc_squid_players_v1";
+    const LS_QUEUE = "shkscnc_squid_queue_v1";
+
+    let players = loadJSON(LS_PLAYERS, {});
+    let queue = loadJSON(LS_QUEUE, []);
+    let currentDivision = "boys";
+    let isConnected = false;
+    let isFlushing = false;
+    let pendingModalAction = null;
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveLocal() {
+      localStorage.setItem(LS_PLAYERS, JSON.stringify(players));
+      localStorage.setItem(LS_QUEUE, JSON.stringify(queue));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    function updateSyncBadge() {
+      const pill = document.getElementById("syncPill");
+      const text = document.getElementById("syncText");
+      pill.classList.remove("live", "syncing");
+      if (isFlushing || (isConnected && queue.length > 0)) {
+        pill.classList.add("syncing");
+        text.textContent = `Syncing (${queue.length} queued)`;
+      } else if (isConnected) {
+        pill.classList.add("live");
+        text.textContent = "Live Sync";
+      } else if (queue.length > 0) {
+        text.textContent = `Offline (${queue.length} pending)`;
+      } else {
+        text.textContent = "Saved Locally";
+      }
+    }
+
+    // Firebase Setup
+    let db = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getDatabase(app);
+
+      const connectedRef = ref(db, ".info/connected");
+      onValue(connectedRef, (snap) => {
+        isConnected = snap.val() === true;
+        updateSyncBadge();
+        if (isConnected) flushQueue();
+      });
+
+      const playersRef = ref(db, "players");
+      onValue(playersRef, (snap) => {
+        const remote = snap.val() || {};
+        // Merge remote with any unsynced local queue actions
+        const merged = { ...remote };
+        for (const item of queue) {
+          if (item.type === "set") merged[item.id] = item.data;
+          if (item.type === "remove") delete merged[item.id];
+        }
+        players = merged;
+        saveLocal();
+        renderAll();
+      });
+    } catch (e) {
+      console.warn("Firebase init warning (offline-only mode):", e);
+      updateSyncBadge();
+    }
+
+    async function flushQueue() {
+      if (!db || !isConnected || isFlushing || queue.length === 0) return;
+      isFlushing = true;
+      updateSyncBadge();
+      const remaining = [];
+      for (const item of queue) {
+        try {
+          if (item.type === "set") {
+            await set(ref(db, `players/${item.id}`), item.data);
+          } else if (item.type === "remove") {
+            await remove(ref(db, `players/${item.id}`));
+          }
+        } catch (err) {
+          console.warn("Sync retry queued:", err);
+          remaining.push(item);
+        }
+      }
+      queue = remaining;
+      saveLocal();
+      isFlushing = false;
+      updateSyncBadge();
+    }
+
+    function enqueueAndApply(action) {
+      if (action.type === "set") {
+        players[action.id] = action.data;
+      } else if (action.type === "remove") {
+        delete players[action.id];
+      }
+      // Replace older queued action for the same player ID
+      queue = queue.filter((q) => q.id !== action.id);
+      queue.push(action);
+      saveLocal();
+      renderAll();
+      updateSyncBadge();
+      if (isConnected) flushQueue();
+    }
+
+    window.addEventListener("online", () => flushQueue());
+    setInterval(() => { if (isConnected && queue.length > 0) flushQueue(); }, 8000);
+
+    // UI Switchers
+    const divisionSwitch = document.getElementById("divisionSwitch");
+    const divisionLabel = document.getElementById("divisionLabel");
+    const lockBadge = document.getElementById("lockBadge");
+
+    divisionSwitch.querySelectorAll(".div-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentDivision = btn.dataset.division;
+        divisionSwitch.dataset.active = currentDivision;
+        divisionSwitch.querySelectorAll(".div-btn").forEach((b) =>
+          b.classList.toggle("active", b.dataset.division === currentDivision)
+        );
+        const labelText = currentDivision === "boys" ? "BOYS DIVISION" : "GIRLS DIVISION";
+        divisionLabel.innerHTML = `Currently viewing: <span class="${currentDivision}">${labelText}</span>`;
+        lockBadge.className = `lock-badge ${currentDivision}`;
+        lockBadge.textContent = `● Registering in: ${labelText}`;
+        document.getElementById("formError").textContent = "";
+        renderAll();
+      });
+    });
+
+    const tabsEl = document.getElementById("tabs");
+    tabsEl.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = btn.dataset.tabIndex;
+        tabsEl.dataset.tab = idx;
+        tabsEl.querySelectorAll(".tab-btn").forEach((b) =>
+          b.classList.toggle("active", b.dataset.tabIndex === idx)
+        );
+        document.querySelectorAll(".panel").forEach((p, i) =>
+          p.classList.toggle("active", String(i) === idx)
+        );
+      });
+    });
+
+    // Registration Form
+    document.getElementById("registerForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("formError");
+      const name = document.getElementById("pName").value.trim();
+      const playerId = document.getElementById("pId").value.trim();
+      const pClass = document.getElementById("pClass").value.trim();
+      const roll = document.getElementById("pRoll").value.trim();
+      const phone = document.getElementById("pPhone").value.trim();
+
+      if (!name || !playerId) {
+        errEl.textContent = "Full Name and Player ID are required.";
+        return;
+      }
+
+      // Per-division duplicate ID check
+      const dup = Object.values(players).find(
+        (p) =>
+          p.division === currentDivision &&
+          String(p.playerId).toLowerCase() === playerId.toLowerCase()
+      );
+      if (dup) {
+        errEl.textContent = `Player #${playerId} already exists in ${currentDivision.toUpperCase()} division.`;
+        return;
+      }
+
+      errEl.textContent = "";
+      const uid = `${currentDivision}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const record = {
+        uid,
+        division: currentDivision,
+        name,
+        playerId,
+        status: "active",
+        createdAt: Date.now()
+      };
+      if (pClass) record.pClass = pClass;
+      if (roll) record.roll = roll;
+      if (phone) record.phone = phone;
+
+      enqueueAndApply({ type: "set", id: uid, data: record });
+      e.target.reset();
+      showToast(`Registered ${name} (#${playerId})`);
+    });
+
+    // Modal Helpers
+    const backdrop = document.getElementById("modalBackdrop");
+    function openModal(title, message, onConfirm) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalMessage").textContent = message;
+      pendingModalAction = onConfirm;
+      backdrop.classList.add("open");
+    }
+    document.getElementById("modalCancel").addEventListener("click", () => {
+      backdrop.classList.remove("open");
+      pendingModalAction = null;
+    });
+    document.getElementById("modalConfirm").addEventListener("click", () => {
+      if (pendingModalAction) pendingModalAction();
+      backdrop.classList.remove("open");
+      pendingModalAction = null;
+    });
+
+    // Render Lists & Scoreboard
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function matchesSearch(p, q) {
+      if (!q) return true;
+      const hay = `${p.name} ${p.playerId} ${p.pClass || ""} ${p.roll || ""} ${p.phone || ""}`.toLowerCase();
+      return hay.includes(q.toLowerCase());
+    }
+
+    function makeCard(p, isElim) {
+      const card = document.createElement("div");
+      card.className = `player-card${isElim ? " eliminated" : ""}`;
+
+      const metaParts = [];
+      if (p.pClass) metaParts.push(`<span>Class: ${esc(p.pClass)}</span>`);
+      if (p.roll) metaParts.push(`<span>Roll: ${esc(p.roll)}</span>`);
+      if (p.phone) metaParts.push(`<span>Phone: ${esc(p.phone)}</span>`);
+
+      card.innerHTML = `
+        <div class="player-info">
+          <div class="player-top">
+            <span class="player-id">#${esc(p.playerId)}</span>
+            <span class="player-name">${esc(p.name)}</span>
+          </div>
+          ${metaParts.length ? `<div class="player-meta">${metaParts.join("•")}</div>` : ""}
+        </div>
+        <div class="actions"></div>
+      `;
+
+      const actions = card.querySelector(".actions");
+      if (!isElim) {
+        const elimBtn = document.createElement("button");
+        elimBtn.className = "btn-sm btn-elim";
+        elimBtn.textContent = "Eliminate";
+        elimBtn.onclick = () =>
+          openModal(
+            "Eliminate Player?",
+            `Move ${p.name} (#${p.playerId}) from Active to Eliminated?`,
+            () => {
+              enqueueAndApply({
+                type: "set",
+                id: p.uid,
+                data: { ...p, status: "eliminated", eliminatedAt: Date.now() }
+              });
+              showToast(`Eliminated #${p.playerId}`);
+            }
+          );
+        actions.appendChild(elimBtn);
+      } else {
+        const resBtn = document.createElement("button");
+        resBtn.className = "btn-sm btn-restore";
+        resBtn.textContent = "Restore";
+        resBtn.onclick = () => {
+          const updated = { ...p, status: "active" };
+          delete updated.eliminatedAt;
+          enqueueAndApply({ type: "set", id: p.uid, data: updated });
+          showToast(`Restored #${p.playerId}`);
+        };
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn-sm btn-del";
+        delBtn.textContent = "Delete";
+        delBtn.onclick = () =>
+          openModal(
+            "Delete Permanently?",
+            `Remove ${p.name} (#${p.playerId}) completely from the database?`,
+            () => {
+              enqueueAndApply({ type: "remove", id: p.uid });
+              showToast(`Deleted #${p.playerId}`);
+            }
+          );
+        actions.append(resBtn, delBtn);
+      }
+      return card;
+    }
+
+    function renderAll() {
+      const divPlayers = Object.values(players).filter((p) => p.division === currentDivision);
+      const active = divPlayers.filter((p) => p.status !== "eliminated");
+      const elim = divPlayers.filter((p) => p.status === "eliminated");
+
+      document.getElementById("statActive").textContent = active.length;
+      document.getElementById("statElim").textContent = elim.length;
+      document.getElementById("statTotal").textContent = divPlayers.length;
+
+      const qA = document.getElementById("searchActive").value.trim();
+      const qE = document.getElementById("searchElim").value.trim();
+
+      const activeList = document.getElementById("activeList");
+      activeList.innerHTML = "";
+      const filteredA = active.filter((p) => matchesSearch(p, qA));
+      if (!filteredA.length) {
+        activeList.innerHTML = `<div class="empty">No active players in ${currentDivision.toUpperCase()} division.</div>`;
+      } else {
+        filteredA.forEach((p) => activeList.appendChild(makeCard(p, false)));
+      }
+
+      const elimList = document.getElementById("elimList");
+      elimList.innerHTML = "";
+      const filteredE = elim.filter((p) => matchesSearch(p, qE));
+      if (!filteredE.length) {
+        elimList.innerHTML = `<div class="empty">No eliminated players in ${currentDivision.toUpperCase()} division.</div>`;
+      } else {
+        filteredE.forEach((p) => elimList.appendChild(makeCard(p, true)));
+      }
+    }
+
+    document.getElementById("searchActive").addEventListener("input", renderAll);
+    document.getElementById("searchElim").addEventListener("input", renderAll);
+
+    updateSyncBadge();
+    renderAll();
+  </script>
+</body>
+</html>
